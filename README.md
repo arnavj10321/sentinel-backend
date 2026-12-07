@@ -5,7 +5,7 @@ log-analysis engine (mini-SIEM). The engine normalises raw SSH/auth, Apache/Ngin
 and firewall logs into a common event model and runs five MITRE ATT&CK-mapped
 detections, producing a Markdown incident report.
 
-[![CI](https://github.com/arnavj10321/-sentinel-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavj10321/-sentinel-backend/actions/workflows/ci.yml)
+[![CI](https://github.com/arnavj10321/sentinel-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavj10321/sentinel-backend/actions/workflows/ci.yml)
 
 ## Live demo
 

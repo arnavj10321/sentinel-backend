@@ -30,6 +30,7 @@ jobs:
           bandit -c bandit.toml
           auth.py config.py database.py detection.py
           main.py models.py schemas.py security.py seed.py seed_admin.py
+          parsers.py report.py rules.py siem.py simulate.py
 
       - name: Tests
         run: pytest -q

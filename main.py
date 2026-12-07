@@ -1,6 +1,7 @@
 import json
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
+from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
 from auth import (
@@ -13,6 +14,9 @@ from auth import (
 from database import get_db
 from detection import maybe_create_brute_force_alert
 from models import Alert, AuditLog, Event, User
+from parsers import parse_line
+from report import render_report
+from rules import DetectionEngine
 from schemas import (
     AlertOut,
     AuditLogOut,
@@ -24,6 +28,7 @@ from schemas import (
     UserOut,
 )
 from security import check_login_rate_limit, reset_login_rate_limit
+from simulate import build_access_log, build_auth_log, build_firewall_log
 
 app = FastAPI(
     title="Sentinel API",
@@ -107,6 +112,46 @@ def list_models():
             }
         ],
     }
+
+
+MAX_ANALYZE_LINES = 500
+MAX_LINE_LENGTH = 2000
+
+
+@app.post("/v1/analyze")
+def analyze_logs(
+    lines: list[str],
+    current_user: User = Depends(get_current_user),
+):
+    """Analyse raw log lines and return MITRE-mapped detections."""
+    if len(lines) > MAX_ANALYZE_LINES:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"At most {MAX_ANALYZE_LINES} lines per request",
+        )
+    if any(len(line) > MAX_LINE_LENGTH for line in lines):
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"Each line must be <= {MAX_LINE_LENGTH} characters",
+        )
+
+    events = [event for event in (parse_line(line) for line in lines) if event]
+    detections = DetectionEngine().run(events)
+    return {
+        "events_parsed": len(events),
+        "detections": [detection.to_dict() for detection in detections],
+    }
+
+
+@app.get("/v1/analyze/demo", response_class=PlainTextResponse)
+def analyze_demo() -> str:
+    """Run the engine over bundled synthetic logs and return the report."""
+    raw = build_auth_log() + build_access_log() + build_firewall_log()
+    events = [
+        event for event in (parse_line(line) for line in raw.splitlines()) if event
+    ]
+    detections = DetectionEngine().run(events)
+    return render_report(detections, len(events))
 
 
 @app.post("/auth/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)

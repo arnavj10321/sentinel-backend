@@ -5,6 +5,8 @@ log-analysis engine (mini-SIEM). The engine normalises raw SSH/auth, Apache/Ngin
 and firewall logs into a common event model and runs five MITRE ATT&CK-mapped
 detections, producing a Markdown incident report.
 
+[![CI](https://github.com/arnavj10321/sentinel-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavj10321/sentinel-backend/actions/workflows/ci.yml)
+
 ## Features
 
 - JWT authentication (bcrypt password hashing, HS256 tokens) and role-based access
@@ -86,6 +88,8 @@ Open <http://localhost:8000/docs> for the OpenAPI docs.
 
 ```bash
 pytest -q
+ruff check .
+bandit -c bandit.toml
 ```
 
 Tests use an in-memory SQLite database and a fake Redis client, so no external

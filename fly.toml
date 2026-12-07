@@ -1,6 +1,6 @@
 # Rename `app` if this name is already taken on Fly.io.
 app = "sentinel-backend-arnav"
-primary_region = "bom"
+primary_region = "sin"
 
 [build]
 
